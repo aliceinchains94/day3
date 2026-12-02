@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>day 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #070d2e;
+    --navy: #0b1a5c;
+    --cobalt: #1d4dff;
+    --sky: #62cbff;
+    --paper: #e6ebf7;
+    --tape: #ffd84a;
+    --pink: #ff5fa2;
+    --marker: "Londrina Solid", "Impact", "Arial Black", sans-serif;
+    --type: "Special Elite", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--paper);
+    font-family: var(--type);
+    background-color: var(--navy);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(98,203,255,.28) 0, transparent 40%),
+      radial-gradient(circle at 90% 40%, rgba(29,77,255,.55) 0, transparent 48%),
+      radial-gradient(circle at 20% 95%, rgba(255,95,162,.14) 0, transparent 40%),
+      repeating-linear-gradient(97deg, transparent 0 46px, rgba(255,255,255,.02) 46px 47px);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  /* light grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 50;
+    opacity: .3;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .8 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 36px 16px 70px; }
+
+  .titlerow { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+  h1 {
+    font-family: var(--marker); font-weight: normal;
+    font-size: clamp(5rem, 28vw, 8rem);
+    line-height: .85; margin: 0;
+    color: var(--paper);
+    text-shadow: 4px 4px 0 var(--cobalt);
+  }
+  .stamp {
+    margin-top: 10px;
+    font-family: var(--marker);
+    font-size: clamp(1.4rem, 7vw, 2rem);
+    line-height: 1;
+    color: var(--pink);
+    border: 3px solid var(--pink);
+    border-radius: 6px;
+    padding: 4px 9px 3px;
+    transform: rotate(8deg);
+  }
+  .sub {
+    display: inline-block;
+    margin: 8px 0 26px; padding: 6px 12px;
+    background: var(--tape); color: var(--ink);
+    font-size: .95rem;
+    transform: rotate(-1deg);
+  }
+
+  .sheet {
+    position: relative;
+    padding: 28px 22px 26px;
+    background: var(--paper); color: var(--ink);
+    border-radius: 4px;
+    box-shadow: 6px 6px 0 var(--cobalt);
+  }
+  .sheet h2 {
+    font-family: var(--marker); font-weight: normal;
+    font-size: 2.4rem; margin: 0 0 8px; line-height: 1.05;
+    color: var(--cobalt);
+  }
+  .sheet p { margin: 10px 0; line-height: 1.5; font-size: 1.02rem; }
+  .tiny { font-size: .82rem; opacity: .7; }
+  [hidden] { display: none !important; }
+
+  .tab {
+    position: absolute; top: -13px; left: 18px;
+    font-family: var(--marker); font-size: 1.15rem; line-height: 1;
+    padding: 4px 10px 3px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 4px;
+  }
+
+  /* bonus sheet looks different */
+  .sheet.bonus {
+    margin-top: 34px;
+    background: var(--navy);
+    color: var(--paper);
+    border: 3px dashed var(--sky);
+    box-shadow: 6px 6px 0 var(--pink);
+  }
+  .sheet.bonus h2 { color: var(--tape); }
+  .sheet.bonus .tab { background: var(--pink); color: var(--ink); }
+
+  /* countdown */
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 8px; }
+  .clock div {
+    padding: 10px 2px 8px;
+    background: var(--navy); color: var(--paper);
+    text-align: center;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+  }
+  .clock b {
+    display: block;
+    font-family: var(--marker); font-weight: normal;
+    font-size: clamp(2.2rem, 12vw, 3.2rem); line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock span { font-size: .72rem; color: var(--sky); }
+
+  /* link boxes */
+  .linkbox {
+    margin: 16px 0 4px; padding: 14px 12px 12px;
+    background: var(--navy);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+  }
+  .bonus .linkbox { background: var(--ink); border-color: var(--sky); }
+  .linkbox label { display: block; font-size: .8rem; color: var(--sky); margin-bottom: 6px; }
+  .linkbox input {
+    width: 100%; padding: 10px;
+    font: inherit; font-size: .9rem;
+    color: var(--ink); background: var(--paper);
+    border: 2px dashed var(--ink); border-radius: 0;
+  }
+  .copy {
+    margin-top: 10px; width: 100%;
+    font-family: var(--marker); font-size: 1.5rem;
+    padding: 8px 10px;
+    background: var(--tape); color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .bonus .copy { background: var(--pink); }
+  .copy:active { filter: brightness(1.12); }
+  .copy:focus-visible, .linkbox input:focus-visible { outline: 3px dashed var(--sky); outline-offset: 2px; }
+
+  footer { margin-top: 30px; font-size: .8rem; color: rgba(230,235,247,.6); }
+</style>
+</head>
+<body>
+<main>
+  <div class="titlerow">
+    <h1>day 3</h1>
+    <span class="stamp">double</span>
+  </div>
+  <p class="sub">of 31, two for the price of one</p>
+
+  <!-- before the unlock time -->
+  <section class="sheet" id="waiting">
+    <h2>not yeeettt</h2>
+    <p>opens on the 3rd of december</p>
+    <div class="clock" role="timer" aria-live="off">
+      <div><b id="cd">0</b><span>days</span></div>
+      <div><b id="ch">00</b><span>hours</span></div>
+      <div><b id="cm">00</b><span>min</span></div>
+      <div><b id="cs">00</b><span>sec</span></div>
+    </div>
+    <p class="tiny">keep this tab open or come back later. it unlocks by itself.</p>
+  </section>
+
+  <!-- after the unlock time -->
+  <div id="opened" hidden>
+    <section class="sheet">
+      <span class="tab">1 / 2</span>
+      <h2>openn uppp </h2>
+      <p> a playlist of your special! remember the time you told me the songs that remind you of him? </p>
+      <div class="linkbox">
+        <label for="link1">link one</label>
+        <input id="link1" type="text" readonly value="https://open.spotify.com/playlist/07h1NyHJuQx1ai8lG0feFp?si=TIJPTvFgStSSLbCKvvZWtg&utm_source=copy-link&sci=spotify%3Acard-config%3A1GlHg3g82b9ZAhnMOc18nA">
+        <button class="copy" type="button" data-target="link1">copy it</button>
+      </div>
+      <p class="tiny">(or press and hold the box and copy by hand)</p>
+    </section>
+
+    <section class="sheet bonus">
+      <span class="tab">bonus</span>
+      <h2>and one more.</h2>
+      <p>you didn't think it was just one right lol? </p>
+      <div class="linkbox">
+        <label for="link2">link two</label>
+        <input id="link2" type="text" readonly value="https://docs.google.com/forms/d/e/1FAIpQLSelZqjTHTrLhmCRGTYTKz2VSxc_WtVn8bRyd15SOY9OcKuhtA/viewform?usp=publish-editor">
+        <button class="copy" type="button" data-target="link2">copy it</button>
+      </div>
+      <p class="tiny">(same thing, press and hold if the button won't copy)</p>
+    </section>
+  </div>
+
+  <footer>oooo loveeee oooooouhh love </footer>
+</main>
+
+<script>
+  /* ---------- EDIT THESE ---------- */
+
+  // Unlock: 3 December 2026, 00:00, Iraqi Kurdistan time (UTC+3, no daylight saving).
+  var UNLOCK = new Date("2026-12-03T00:00:00+03:00");
+
+  // true = skip the countdown, for testing. Set back to false before sending!
+  var PREVIEW = false;
+
+  /* ---------- the code part ---------- */
+
+  var waiting = document.getElementById("waiting");
+  var opened = document.getElementById("opened");
+  var timer = null;
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function showOpen() {
+    waiting.hidden = true;
+    opened.hidden = false;
+    if (timer) clearInterval(timer);
+  }
+
+  function tick() {
+    var left = UNLOCK.getTime() - Date.now();
+    if (PREVIEW || left <= 0) { showOpen(); return; }
+
+    var s = Math.floor(left / 1000);
+    document.getElementById("cd").textContent = Math.floor(s / 86400);
+    document.getElementById("ch").textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById("cm").textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById("cs").textContent = pad(s % 60);
+  }
+
+  tick();
+  timer = setInterval(tick, 1000);
+
+  // one handler for both copy buttons
+  var buttons = document.querySelectorAll(".copy");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () {
+      var btn = this;
+      var input = document.getElementById(btn.getAttribute("data-target"));
+
+      function done(ok) {
+        btn.textContent = ok ? "copied!" : "press and hold the box to copy";
+        setTimeout(function () { btn.textContent = "copy it"; }, 2200);
+      }
+      function fallback() {
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, 9999);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        done(ok);
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(function () { done(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+</script>
+</body>
+</html>
